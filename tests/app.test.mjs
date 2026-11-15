@@ -1,5 +1,5 @@
 import {scrollSync,SCROLL_RATE,SCROLL_START} from '../src/scroll-sync.js';
-import {registerFontMaps} from '../node_modules/@busy-app/busy-lib/dist/Utils/font/index.js';
+import {registerFontMaps,textWidth} from '../node_modules/@busy-app/busy-lib/dist/Utils/font/index.js';
 import {playbackProgress, progressPixels, PROGRESS_WIDTH} from '../shared/progress.js';
 import {progressElements,PROGRESS_IDS} from '../src/progress-display.js';
 import { volumeFrame } from '../companion/volume-frame.mjs';
@@ -8,9 +8,9 @@ import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { readFileSync } from 'node:fs';
 import { bridgeUrl, selectedBridgeUrl, hasBridgeNetworks, playbackLines, playbackCover, displayText } from '../shared/now-playing.js';
-for(const name of ['small','tiny'])registerFontMaps(JSON.parse(readFileSync(new URL('../node_modules/@busy-app/busy-lib/dist/Utils/font/maps/'+name+'.json',import.meta.url))));
+for(const name of ['small','tiny','normal'])registerFontMaps(JSON.parse(readFileSync(new URL('../node_modules/@busy-app/busy-lib/dist/Utils/font/maps/'+name+'.json',import.meta.url))));
 const volumeSource = readFileSync(new URL('../src/volume-display.js', import.meta.url), 'utf8').replace(/^import .*;\r?\n/gm, '').replace(/^export /gm, '');
-const volumeContext = { row: (_, children) => children, render: value => Array.isArray(value) ? value.flat(Infinity) : [value], stack: (_, children) => children };
+const volumeContext = { row: (_, children) => children, render: value => Array.isArray(value) ? value.flat(Infinity) : [value], stack: (_, children) => children, textWidth };
 vm.runInNewContext(volumeSource + '\nglobalThis.volumeTools = { volumeElements, localVolumeElements, sliderElements, VOLUME_IDS };', volumeContext);
 const source = readFileSync(new URL('../src/main.js', import.meta.url), 'utf8').replace(/^import .*;\r?\n/gm, '');
 const flush = () => new Promise(resolve => setImmediate(resolve));

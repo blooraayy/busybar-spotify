@@ -1,6 +1,18 @@
-import { render } from "@busy-app/busy-lib";
+import { render, textWidth } from "@busy-app/busy-lib";
 
 export const VOLUME_IDS = ["volume", "volume-fill", "volume-icon", "volume-value", "volume-left", "volume-right"];
+const VOLUME_TEXT_RIGHT = 70;
+
+/** @param {number} value */
+function volumeTextLayout(value) {
+  const percentage = `${value}%`;
+  const left = "<";
+  const right = ">";
+  const group = `${left}${percentage}${right}`;
+  const start = VOLUME_TEXT_RIGHT - textWidth(group, "normal");
+  const valueX = start + textWidth(left, "normal");
+  return { leftX: start, valueX, rightX: valueX + textWidth(percentage, "normal") };
+}
 
 /** @param {number} value @param {number} previous @returns {(import("@busy-app/busy-lib").RectangleElement | import("@busy-app/busy-lib").TextElement | import("@busy-app/busy-lib").ImageElement)[]} */
 export function sliderElements(value, previous) {
@@ -17,13 +29,15 @@ export function sliderElements(value, previous) {
   }
   const icon = value === 0 ? "mute" : value === 100 ? "100" : "50";
   const oldIcon = previous === 0 ? "mute" : previous === 100 ? "100" : "50";
+  const layout = volumeTextLayout(value);
+  const oldLayout = first ? layout : volumeTextLayout(previous);
   if (first || icon !== oldIcon) elements.push({ type: "image", id: "volume-icon", x: 1, y: 4,
     path: `images/speaker_front_${icon}_8x8.png`, z_index: 102 });
-  if (first || value !== previous) elements.push({ type: "text", id: "volume-value", x: 34, y: 4,
+  if (first || value !== previous) elements.push({ type: "text", id: "volume-value", x: layout.valueX, y: 4,
     text: `${value}%`, font: "normal", color: "#FFFFFFFF", z_index: 102 });
-  if (first || (value === 0) !== (previous === 0)) elements.push({ type: "text", id: "volume-left", x: 22, y: 4,
+  if (first || layout.leftX !== oldLayout.leftX || (value === 0) !== (previous === 0)) elements.push({ type: "text", id: "volume-left", x: layout.leftX, y: 4,
     text: "<", font: "normal", color: value === 0 ? "#808080FF" : "#FFFFFFFF", z_index: 102 });
-  if (first || (value === 100) !== (previous === 100)) elements.push({ type: "text", id: "volume-right", x: 66, y: 4,
+  if (first || layout.rightX !== oldLayout.rightX || (value === 100) !== (previous === 100)) elements.push({ type: "text", id: "volume-right", x: layout.rightX, y: 4,
     text: ">", font: "normal", color: value === 100 ? "#808080FF" : "#FFFFFFFF", z_index: 102 });
   return elements;
 }
